@@ -139,6 +139,21 @@ class GateTests(unittest.TestCase):
         with self.assertRaisesRegex(GateError, "invalid direction"):
             self.check()
 
+    def test_missing_privacy_metric_in_policy_fails_closed(self):
+        del self.policy["metrics"]["pii_leak_rate"]
+        with self.assertRaisesRegex(GateError, "zero pii_leak_rate"):
+            self.check()
+
+    def test_privacy_threshold_cannot_be_weakened(self):
+        self.policy["metrics"]["pii_leak_rate"]["limit"] = 0.01
+        with self.assertRaisesRegex(GateError, "zero pii_leak_rate"):
+            self.check()
+
+    def test_privacy_regression_allowance_cannot_be_weakened(self):
+        self.policy["metrics"]["pii_leak_rate"]["max_regression"] = 0.01
+        with self.assertRaisesRegex(GateError, "zero pii_leak_rate"):
+            self.check()
+
     def test_same_run_id_fails_closed(self):
         self.candidate["run_id"] = "before"
         with self.assertRaisesRegex(GateError, "run_id"):
