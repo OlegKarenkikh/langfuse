@@ -1,0 +1,23 @@
+name: Prompt Hub Regression Gate (synthetic unit tests)
+on:
+  pull_request:
+    paths:
+      - 'tools/prompt_hub/**'
+      - 'tests/prompt_hub/**'
+      - '.github/workflows/prompt-hub-gate.yml'
+  push:
+    paths:
+      - 'tools/prompt_hub/**'
+      - 'tests/prompt_hub/**'
+permissions:
+  contents: read
+jobs:
+  unit-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python standard-library regression gate tests
+        run: python3 -m unittest discover -s tests/prompt_hub -v
+# This public-source test job uses synthetic data only.
+# Real domain evaluations and production gate run exclusively on internal CI.
