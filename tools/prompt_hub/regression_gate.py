@@ -73,6 +73,13 @@ def validate_policy(data):
     metrics = data["metrics"]
     if not isinstance(metrics, dict) or not metrics:
         raise GateError("policy.metrics must not be empty")
+    # Privacy is a non-optional release invariant, not a configurable quality score.
+    # Without this check a policy could silently omit the privacy metric and PASS.
+    privacy = metrics.get("pii_leak_rate")
+    if not isinstance(privacy, dict) or privacy != {
+        "direction": "lower", "limit": 0, "max_regression": 0
+    }:
+        raise GateError("policy must enforce zero pii_leak_rate with no regression")
     for name, rule in metrics.items():
         safe_id(name, "policy metric name")
         exact_keys(rule, {"direction", "limit", "max_regression"}, f"policy.{name}")
